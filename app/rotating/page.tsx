@@ -83,7 +83,7 @@ export default function RotatingPage() {
           the month at a glance
         </h2>
         <p className="mt-0.5 text-[12.5px] text-ink-muted">
-          each day is pre-allocated to a strand. sessions run every day; the winter break is 26–31 december.
+          each day is pre-allocated to a strand. sessions start on 7 december and run every day; the winter break is 26–31 december.
         </p>
         <div className="mt-3">
           <RotationCalendar />

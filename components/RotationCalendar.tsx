@@ -20,7 +20,7 @@ export function RotationCalendar() {
     <div className="rounded-3xl bg-brand-white p-4 shadow-card ring-1 ring-ink/[0.05] md:p-5">
       <div className="flex items-baseline justify-between">
         <h3 className="text-[15px] font-extrabold lowercase text-ink">{CURRENT_CALENDAR.label}</h3>
-        <span className="text-[11px] font-semibold text-ink-subtle">one strand per day · sessions every day</span>
+        <span className="text-[11px] font-semibold text-ink-subtle">one strand per day · from 7 december</span>
       </div>
 
       {/* weekday header */}
@@ -37,14 +37,17 @@ export function RotationCalendar() {
         {cells.map((c, i) => {
           if (!c) return <div key={`b${i}`} />;
           if (c.holiday) {
+            const prestart = c.reason === "prestart";
             return (
               <div
                 key={c.date}
                 className="flex aspect-square flex-col items-center justify-center rounded-xl bg-ink/[0.04] ring-1 ring-ink/5"
-                title="winter break — no session"
+                title={prestart ? "before the programme starts (7 dec)" : "winter break — no session"}
               >
                 <span className="text-[12px] font-bold text-ink-subtle">{c.day}</span>
-                <span className="mt-0.5 text-[8px] font-semibold uppercase text-ink-subtle/80">break</span>
+                <span className="mt-0.5 text-[8px] font-semibold uppercase text-ink-subtle/80">
+                  {prestart ? "—" : "break"}
+                </span>
               </div>
             );
           }
@@ -69,6 +72,9 @@ export function RotationCalendar() {
             <span className={`h-2.5 w-2.5 rounded-full ${s.dot}`} /> {s.short}
           </span>
         ))}
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-subtle">
+          <span className="h-2.5 w-2.5 rounded-full bg-ink/15" /> — starts 7 dec
+        </span>
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-subtle">
           <span className="h-2.5 w-2.5 rounded-full bg-ink/15" /> break (26–31)
         </span>
