@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { FooterNav } from "@/components/FooterNav";
+import { VersionWatcher } from "@/components/VersionWatcher";
 
 export const metadata: Metadata = {
   title: "openhouse extra-curriculars hub",
@@ -32,6 +33,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <VersionWatcher />
         <div className="mx-auto flex min-h-dvh max-w-4xl flex-col bg-bg lg:max-w-none">
           <SiteHeader />
           <main className="flex-1 pb-40">{children}</main>
