@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Palette, MessageCircle, FlaskConical } from "lucide-react";
+import { Palette, MessageCircle, FlaskConical, Music } from "lucide-react";
 import {
   getBuilding,
   getRememberedTeacherName,
@@ -98,7 +98,7 @@ export default function WhoPage() {
         <p className="mt-6 text-[11px] font-bold uppercase tracking-wide text-ink-muted">
           which category are you running?
         </p>
-        <div className="mt-2 grid grid-cols-3 gap-2">
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <CategoryButton
             id="art"
             label="art & design"
@@ -118,6 +118,13 @@ export default function WhoPage() {
             label="robotics"
             icon={FlaskConical}
             selected={category === "stem"}
+            onSelect={setCategory}
+          />
+          <CategoryButton
+            id="music"
+            label="music & fitness"
+            icon={Music}
+            selected={category === "music"}
             onSelect={setCategory}
           />
         </div>

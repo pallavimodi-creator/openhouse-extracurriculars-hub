@@ -26,6 +26,7 @@ const THREE_FIVE = new Set([
   "art-design-3-5",
   "language-storytelling-3-5",
   "stem-3-5",
+  "music-fitness-3-5",
 ]);
 const NAME_KEY = "oh-daily-educator-name";
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -134,7 +135,10 @@ export default function ProgrammePlanPage() {
     return null;
   }
 
-  if (programme.totalSessions === 0) {
+  // A 0-session programme has no sequenced day-by-day plan yet. For a 3–5
+  // strand (e.g. music & fitness) we still render the page so the educator
+  // can mark today's session — only non-3–5 programmes short-circuit here.
+  if (programme.totalSessions === 0 && !is35) {
     return (
       <div className="px-4 py-12 text-center">
         <p className="text-[14px] text-ink-subtle">
@@ -229,7 +233,8 @@ export default function ProgrammePlanPage() {
           the day-by-day plan
         </h1>
         <p className="mt-1 text-[12px] font-semibold text-ink/60">
-          {programme.ageLabel} · {programme.totalSessions} sessions
+          {programme.ageLabel}
+          {programme.totalSessions > 0 ? ` · ${programme.totalSessions} sessions` : ""}
         </p>
       </section>
 
@@ -274,61 +279,81 @@ export default function ProgrammePlanPage() {
         </section>
       )}
 
-      {/* Day selector */}
-      <section className="mt-5 px-4 md:px-8">
-        <h2 className="mb-2 text-[12px] font-bold text-ink-muted">
-          select a session
-        </h2>
-        <DaySelector
-          totalDays={programme.totalSessions}
-          selectedDay={selectedDay}
-          onSelectDay={setSelectedDay}
-          category={programme.category}
-          checkpointDays={checkpointDays}
-          hasTrialSession={hasTrialSession}
-          completedDays={completedDays}
-        />
-      </section>
+      {programme.totalSessions > 0 ? (
+        <>
+          {/* Day selector */}
+          <section className="mt-5 px-4 md:px-8">
+            <h2 className="mb-2 text-[12px] font-bold text-ink-muted">
+              select a session
+            </h2>
+            <DaySelector
+              totalDays={programme.totalSessions}
+              selectedDay={selectedDay}
+              onSelectDay={setSelectedDay}
+              category={programme.category}
+              checkpointDays={checkpointDays}
+              hasTrialSession={hasTrialSession}
+              completedDays={completedDays}
+            />
+          </section>
 
-      {/* Daily plan — framed like a planner page. */}
-      <section className="mt-6 px-4 md:px-8">
-        <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl bg-brand-cream shadow-card ring-1 ring-ink/5">
-          {programme.category !== "language" && (
-            <div
-              className={`flex items-center justify-around px-3 py-2 ${
-                programme.category === "stem"
-                  ? "bg-segment-blue/70"
-                  : programme.category === "art"
-                    ? "bg-segment-yellow/70"
-                    : "bg-segment-green/70"
-              }`}
-            >
-              {Array.from({ length: 14 }).map((_, i) => (
-                <span
-                  key={i}
-                  aria-hidden
-                  className="h-2.5 w-2.5 rounded-full bg-brand-white shadow-[inset_0_1px_2px_rgba(44,43,40,0.25)] ring-1 ring-ink/15"
-                />
-              ))}
+          {/* Daily plan — framed like a planner page. */}
+          <section className="mt-6 px-4 md:px-8">
+            <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl bg-brand-cream shadow-card ring-1 ring-ink/5">
+              {programme.category !== "language" && (
+                <div
+                  className={`flex items-center justify-around px-3 py-2 ${
+                    programme.category === "stem"
+                      ? "bg-segment-blue/70"
+                      : programme.category === "art"
+                        ? "bg-segment-yellow/70"
+                        : "bg-segment-green/70"
+                  }`}
+                >
+                  {Array.from({ length: 14 }).map((_, i) => (
+                    <span
+                      key={i}
+                      aria-hidden
+                      className="h-2.5 w-2.5 rounded-full bg-brand-white shadow-[inset_0_1px_2px_rgba(44,43,40,0.25)] ring-1 ring-ink/15"
+                    />
+                  ))}
+                </div>
+              )}
+              <div className="px-4 pb-5 pt-4 md:px-6">
+                {selectedDay === 0 && programme.trialSession ? (
+                  <TrialSessionCard trial={programme.trialSession} />
+                ) : currentSession ? (
+                  <DayPlan programme={programme} session={currentSession} />
+                ) : (
+                  <p className="py-8 text-center text-[13px] text-ink-subtle">
+                    no plan available for this session.
+                  </p>
+                )}
+              </div>
             </div>
-          )}
-          <div className="px-4 pb-5 pt-4 md:px-6">
-            {selectedDay === 0 && programme.trialSession ? (
-              <TrialSessionCard trial={programme.trialSession} />
-            ) : currentSession ? (
-              <DayPlan programme={programme} session={currentSession} />
-            ) : (
-              <p className="py-8 text-center text-[13px] text-ink-subtle">
-                no plan available for this session.
-              </p>
-            )}
+          </section>
+        </>
+      ) : (
+        /* 3–5 strand with no sequenced plan yet (e.g. music & fitness) —
+           still lets the educator mark today's session below. */
+        <section className="mt-5 px-4 md:px-8">
+          <div className="mx-auto w-full max-w-5xl rounded-2xl bg-brand-cream p-6 text-center shadow-card ring-1 ring-ink/5">
+            <p className="text-[13px] font-semibold text-ink-muted">
+              the day-by-day {programme.title.toLowerCase()} plan is coming soon — the warm-ups, songs and games are being sequenced.
+            </p>
+            <p className="mt-1 text-[12px] text-ink-subtle">
+              you can still mark today&rsquo;s session below so it shows on the centre dashboard.
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 3–5: log the session right here — remark at the end of the plan,
-          feeding the centre's daily dashboard. No separate journey. */}
-      {currentSession && selectedDay > 0 && is35 && (
+          feeding the centre's daily dashboard. No separate journey. Shows
+          for a 0-session strand (e.g. music & fitness) too, where there is
+          no sequenced plan but the day still needs marking. */}
+      {is35 &&
+        (programme.totalSessions === 0 || (currentSession && selectedDay > 0)) && (
         <section className="mt-5 px-4 md:px-8">
           <div className="mx-auto w-full max-w-5xl rounded-2xl bg-brand-white p-5 shadow-card ring-1 ring-ink/[0.05] md:p-6">
             <h2 className="text-[15px] font-extrabold lowercase text-ink">

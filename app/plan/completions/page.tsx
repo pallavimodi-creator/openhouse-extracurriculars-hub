@@ -192,16 +192,18 @@ type CategoryGroup = {
   ageBands: AgeBandGroup[];
 };
 
-const CATEGORY_ORDER = ["language", "art", "stem"] as const;
+const CATEGORY_ORDER = ["language", "art", "stem", "music"] as const;
 const CATEGORY_LABEL: Record<string, string> = {
   language: "language",
   art: "art & design",
   stem: "stem",
+  music: "music & fitness",
 };
 const CATEGORY_COLOR: Record<string, string> = {
   language: "bg-category-language/15 text-category-language",
   art: "bg-category-art/15 text-category-art",
   stem: "bg-category-stem/15 text-category-stem",
+  music: "bg-category-music/15 text-category-music",
 };
 const AGE_ORDER = ["3-5", "5-8", "8-12"] as const;
 
