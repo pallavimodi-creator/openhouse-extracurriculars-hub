@@ -35,9 +35,12 @@ function dayHref(d: CalendarDay): string | null {
   const s = STRAND_BY_KEY[d.strand];
   const prog = getCurriculumProgramme(s.programmeSlug);
   const n = sessionOf(d);
-  // music & fitness has no sequenced sessions yet → open its overview instead.
+  // Every 3–5 rotation strand opens its PLAN page — that's where the educator
+  // marks the day. Music & fitness has no sequenced sessions yet, but its plan
+  // page still shows the "mark today" control, so it must go to /plan (NOT
+  // /overview, which has no marking option).
   if (!prog || prog.totalSessions === 0 || n == null)
-    return `/${s.programmeSlug}/overview`;
+    return `/${s.programmeSlug}/plan`;
   return `/${s.programmeSlug}/plan?session=${Math.min(n, prog.totalSessions)}`;
 }
 
@@ -181,10 +184,9 @@ export default function PlansPage() {
           {STRANDS.map((s) => {
             const prog = getCurriculumProgramme(s.programmeSlug);
             const sessions = prog?.totalSessions ?? 0;
-            const href =
-              sessions > 0
-                ? `/${s.programmeSlug}/plan`
-                : `/${s.programmeSlug}/overview`;
+            // All 3–5 strands open their plan page (that's where marking lives),
+            // including music & fitness, which has no sequenced sessions yet.
+            const href = `/${s.programmeSlug}/plan`;
             return (
               <Link
                 key={s.key}

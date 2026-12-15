@@ -138,6 +138,37 @@ export default function ProgrammePlanPage() {
     setAuthState("ok");
   }, [slug, programme, hasTrialSession, router]);
 
+  // 3–5 read-back: if today's strand was already marked done at this centre,
+  // show it as "marked ✓" instead of re-prompting. Without this the form always
+  // said "mark today" even after an educator had already logged the day.
+  useEffect(() => {
+    if (!is35 || !programme) return;
+    if (!isSupabaseConfigured || !supabase) return;
+    const t = getTeacher();
+    const centre = t?.building;
+    if (!centre) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase!
+        .from("daily_logs")
+        .select("teacher_name,status")
+        .eq("centre", centre)
+        .eq("programme", programme.category)
+        .eq("log_date", todayISO())
+        .eq("status", "completed")
+        .limit(1);
+      if (!cancelled && data && data.length > 0) {
+        setLogSaved(true);
+        const nm = data[0].teacher_name as string | null;
+        if (nm) setLogName((prev) => prev || nm);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
+
   if (!programme) {
     notFound();
     return null;
