@@ -102,10 +102,18 @@ export default function ProgrammePlanPage() {
     setIsAdmin(admin);
     const allowed =
       admin ||
+      // The 3–5 centre day is ONE integrated programme whose four strands
+      // (art · language · stem · music & fitness) rotate daily and are all
+      // run by the same centre educator — so every 3–5 strand plan is always
+      // reachable, and a stale per-category/single-programme login (from the
+      // old credential scheme) can never bounce one 3–5 strand to another.
+      is35 ||
       (teacher.category
         ? programme.category === teacher.category
         : teacher.programmeSlug === slug);
     if (!allowed) {
+      // Never redirect a 3–5 strand elsewhere (guarded above); only a
+      // scoped 5+ teacher landing on a programme outside their remit.
       router.replace(`/${teacher.programmeSlug}/overview`);
       setAuthState("redirect");
       return;
