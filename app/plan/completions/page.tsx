@@ -10,6 +10,7 @@ import {
   isSupabaseConfigured,
   supabase,
   type SessionCompletionRow,
+  type DailyLogRow,
 } from "@/lib/supabase";
 
 /**
@@ -49,17 +50,53 @@ export default function CompletionsDashboardPage() {
         setLoading(false);
         return;
       }
-      let query = supabase
+      // (1) 5+ programme completions — and legacy 3–5 marks from before the
+      // rotation moved to daily_logs — live in session_completions.
+      let scQuery = supabase
         .from("session_completions")
         .select("*")
         .order("completed_at", { ascending: false })
         .limit(2000);
+      // (2) The CURRENT 3–5 rotation marks (art · language · stem · music &
+      // fitness) are written to daily_logs, not session_completions. Fold
+      // every COMPLETED daily mark in here too, so a centre that only runs
+      // the 3–5 day (e.g. JP Nagar, Sarjapur) still shows its work on this
+      // dashboard instead of looking empty.
+      let dlQuery = supabase
+        .from("daily_logs")
+        .select("*")
+        .order("log_date", { ascending: false })
+        .limit(4000);
       // Centre-admins are scoped server-side too — don't pull other
       // centres' rows into their browser.
-      if (centre) query = query.eq("centre", centre);
-      const { data, error } = await query;
-      if (error) setError(error.message);
-      else setRows((data ?? []) as SessionCompletionRow[]);
+      if (centre) {
+        scQuery = scQuery.eq("centre", centre);
+        dlQuery = dlQuery.eq("centre", centre);
+      }
+
+      const [scRes, dlRes] = await Promise.all([scQuery, dlQuery]);
+      if (scRes.error) {
+        setError(scRes.error.message);
+        setLoading(false);
+        return;
+      }
+      const sessionRows = (scRes.data ?? []) as SessionCompletionRow[];
+
+      // De-duplicate daily marks per (centre · educator · day · strand) so a
+      // re-tap of the same day doesn't inflate the count — one mark = one day.
+      const seen = new Set<string>();
+      const dailyRows: SessionCompletionRow[] = [];
+      if (!dlRes.error) {
+        for (const d of (dlRes.data ?? []) as DailyLogRow[]) {
+          if (d.status !== "completed") continue;
+          const key = `${d.centre ?? ""}|${d.teacher_name.trim().toLowerCase()}|${d.log_date}|${d.programme}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          dailyRows.push(dailyToCompletion(d));
+        }
+      }
+
+      setRows([...sessionRows, ...dailyRows]);
       setLoading(false);
     })();
   }, [router]);
@@ -169,6 +206,23 @@ function NotConnected() {
       </p>
     </div>
   );
+}
+
+// A completed 3–5 daily mark, reshaped like a session completion so the
+// aggregation counts it alongside session_completions rows. The 3–5 rotation
+// strand (art/language/stem/music) is the category; the band is always 3–5.
+function dailyToCompletion(d: DailyLogRow): SessionCompletionRow {
+  return {
+    session_number: 0,
+    teacher_name: d.teacher_name,
+    teacher_username: d.teacher_username,
+    centre: d.centre,
+    programme_slug: `${d.programme}-3-5`,
+    programme_label: d.programme,
+    category: d.programme,
+    age_band: "3-5",
+    completed_at: d.created_at ?? d.log_date,
+  };
 }
 
 // ─── Aggregation ──────────────────────────────────────────────
