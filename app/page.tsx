@@ -241,7 +241,9 @@ export default function HomePage() {
                 ? "art & design"
                 : focus.category === "language"
                   ? "language"
-                  : "robotics"}
+                  : focus.category === "music"
+                    ? "music & fitness"
+                    : "stem & robotics"}
             </span>{" "}
             programmes.{" "}
             <Link
